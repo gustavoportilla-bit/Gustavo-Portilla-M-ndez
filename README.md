@@ -3523,8 +3523,8 @@ STEAM Project - My OWN Page
   <!-- JAVASCRIPT -->
   <script>
     // ===== AQUÍ AGREGAS TU URL Y TU CLAVE PUBLISHABLE DE SUPABASE =====
-    const SUPABASE_URL = 'TU_PROJECT_URL';
-    const SUPABASE_PUBLISHABLE_KEY = 'TU_PUBLISHABLE_KEY';
+    const SUPABASE_URL = '(https://wmwudujuyiuziopexzrb.supabase.co)';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_1ALbfpqPEB8sT-mSEa7hNg_QdCC4fRl';
 
     // Inicialización del cliente de Supabase (completa cuando tengas tus datos)
     const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_PUBLISHABLE_KEY.length > 10)
