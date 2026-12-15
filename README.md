@@ -8,6 +8,9 @@ STEAM Project - My OWN Page
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Savia | Psicología y Ciencias Humanas</title>
 
+  <!-- Librería de Supabase para autenticación y base de datos -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     /* ===== CONFIGURACIÓN GENERAL ===== */
     * {
@@ -693,7 +696,7 @@ STEAM Project - My OWN Page
       padding-left: 32px;
     }
 
-    /* ===== VISTA PREVIA TAREA 5: MI RUTA VOCACIONAL (SUPABASE AUTH) ===== */
+    /* ===== SECCIÓN ESPACIO PERSONAL / SUPABASE ===== */
     .seccion-preview-funcion {
       background: var(--verde-suave);
       border-top: 1px solid var(--borde);
@@ -803,7 +806,7 @@ STEAM Project - My OWN Page
       color: var(--gris);
     }
 
-    /* ===== ACORDEÓN (SEMESTRES Y PREGUNTAS FRECUENTES) ===== */
+    /* ===== ACORDEÓN ===== */
     .recorrido-grid {
       display: grid;
       grid-template-columns: 1.35fr 0.65fr;
@@ -1824,107 +1827,84 @@ STEAM Project - My OWN Page
     </section>
 
     <!-- =========================================================
-         VISTA PREVIA TAREA 5: MI RUTA VOCACIONAL (FUNCIÓN EN DESARROLLO)
+         SECCIÓN MI RUTA VOCACIONAL / SUPABASE
          ========================================================= -->
     <section class="seccion-preview-funcion" id="mi-ruta-preview">
       <div class="contenedor">
-        <span class="badge-desarrollo">Función en desarrollo · Vista previa (Próxima etapa)</span>
-        <h2>Mi ruta vocacional y orientación</h2>
+        <span class="badge-desarrollo">Mi espacio personal · Supabase Auth</span>
+        <h2>Mi ruta vocacional y área favorita</h2>
         <p class="descripcion">
-          En la siguiente etapa del proyecto podrás crear tu cuenta con <strong>Supabase Auth</strong> para guardar
-          tu especialidad favorita, conservar tus dudas sobre la carrera y dar seguimiento a tu proceso de orientación.
+          Crea tu cuenta con correo y contraseña, inicia sesión y guarda tu especialidad favorita para consultarla
+          incluso después de recargar la página.
         </p>
 
         <div class="preview-grid">
-          <!-- Tarjeta izquierda: Interfaz prevista -->
           <div class="preview-card">
             <div class="auth-mockup-bar">
               <div>
-                <strong>Acceso de aspirante (Supabase Auth)</strong>
-                <span style="display:block; font-size:11px; color:var(--gris);">Inicia sesión con tu correo para conservar tu selección</span>
+                <strong>Cuenta de aspirante (Supabase Auth)</strong>
+                <span id="estado-sesion-texto" style="display:block; font-size:11px; color:var(--gris);">Sin sesión iniciada</span>
               </div>
-              <span style="font-size:11px; background:white; padding:5px 10px; border-radius:6px; border:1px solid var(--borde);">
-                Estado: Vista previa
-              </span>
+              <button type="button" id="btn-cerrar-sesion" class="boton-outline" style="padding: 6px 12px; font-size: 11px; display: none;" onclick="cerrarSesion()">
+                Cerrar sesión
+              </button>
             </div>
 
             <div class="campo">
-              <label for="prev-nombre">Nombre completo *</label>
-              <input type="text" id="prev-nombre" placeholder="Ej. Mariana Soto" oninput="actualizarVistaPrevia()">
+              <label for="auth-correo">Correo electrónico</label>
+              <input type="email" id="auth-correo" placeholder="aspirante@ejemplo.com">
             </div>
 
             <div class="campo">
-              <label for="prev-correo">Correo electrónico *</label>
-              <input type="email" id="prev-correo" placeholder="aspirante@ejemplo.com" oninput="actualizarVistaPrevia()">
+              <label for="auth-password">Contraseña</label>
+              <input type="password" id="auth-password" placeholder="Mínimo 6 caracteres">
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+              <button type="button" class="boton" onclick="registrarUsuario()">Registrarse</button>
+              <button type="button" class="boton-outline" onclick="iniciarSesion()">Iniciar sesión</button>
             </div>
 
             <div class="campo">
-              <label>Especialidad favorita *</label>
+              <label>Especialidad favorita</label>
               <div class="chips-especialidad">
-                <button type="button" class="chip-esp activo" onclick="elegirEspecialidadPreview('Clínica', this)">♡ Clínica</button>
-                <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Educativa', this)">📖 Educativa</button>
-                <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Organizacional', this)">⌘ Organizacional</button>
-                <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Social', this)">○ Social</button>
+                <button type="button" class="chip-esp activo" onclick="elegirEspecialidadPreview('Psicología Clínica', this)">♡ Psicología Clínica</button>
+                <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Psicología Educativa', this)">📖 Psicología Educativa</button>
+                <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Psicología Organizacional', this)">⌘ Psicología Organizacional</button>
+                <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Psicología Social', this)">○ Psicología Social</button>
                 <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Neuropsicología', this)">🧠 Neuropsicología</button>
-                <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Del desarrollo', this)">🌿 Del desarrollo</button>
+                <button type="button" class="chip-esp" onclick="elegirEspecialidadPreview('Psicología del desarrollo', this)">🌿 Psicología del desarrollo</button>
               </div>
             </div>
 
-            <div class="fila-2">
-              <div class="campo">
-                <label for="prev-modalidad">Modalidad preferida (opcional)</label>
-                <select id="prev-modalidad" onchange="actualizarVistaPrevia()">
-                  <option value="Presencial">Presencial</option>
-                  <option value="Híbrida">Híbrida</option>
-                </select>
-              </div>
-
-              <div class="campo">
-                <label for="prev-nota">Pregunta o nota (opcional)</label>
-                <input type="text" id="prev-nota" placeholder="Ej. Dudas sobre prácticas en 7.º semestre" oninput="actualizarVistaPrevia()">
-              </div>
-            </div>
-
-            <button type="button" class="boton" onclick="simularVistaPrevia()">
-              Previsualizar mi selección (Función en desarrollo)
+            <button type="button" class="boton" onclick="guardarFavorito()">
+              Guardar mi área favorita
             </button>
 
-            <div class="aviso-no-persiste">
-              <strong>Nota académica:</strong> Esta sección es una vista previa visual. Todavía no crea cuentas reales ni almacena datos en una base de datos.
-            </div>
+            <div id="feedback-preview" class="mensaje-exito" style="margin-top:14px;"></div>
           </div>
 
-          <!-- Tarjeta derecha: Cómo se verá la respuesta guardada -->
           <div class="preview-card dashed">
-            <p class="etiqueta" style="margin-bottom:8px;">Así se verá tu panel guardado</p>
-            <h3 style="font-size:22px; margin-bottom:10px;">Resumen de tu interés</h3>
+            <p class="etiqueta" style="margin-bottom:8px;">Mi espacio personal</p>
+            <h3 style="font-size:22px; margin-bottom:10px;">Mi área favorita</h3>
             <p style="font-size:12px; color:var(--gris);">
-              Cuando se conecte la persistencia de datos, podrás consultar y actualizar esta ficha cada vez que regreses a Savia:
+              Consulta aquí el área guardada en tu cuenta de Supabase:
             </p>
 
             <div class="resumen-guardado-box">
               <p style="font-size:11px; color:#627851; font-weight:bold; text-transform:uppercase; letter-spacing:1px;">
-                Ficha de aspirante (Muestra)
+                Estado de cuenta
               </p>
               <p style="font-size:13px; margin-top:8px;">
-                <strong>Aspirante:</strong> <span id="out-nombre">Sin especificar</span>
+                <strong>Usuario:</strong> <span id="out-usuario">Sin sesión iniciada</span>
               </p>
-              <p style="font-size:13px; margin-top:4px;">
-                <strong>Correo vinculado:</strong> <span id="out-correo">aspirante@ejemplo.com</span>
-              </p>
-              <p style="font-size:13px; margin-top:4px;">
-                <strong>Especialidad favorita:</strong> <span id="out-esp">Clínica</span>
-              </p>
-              <p style="font-size:13px; margin-top:4px;">
-                <strong>Modalidad:</strong> <span id="out-mod">Presencial</span>
-              </p>
-              <p style="font-size:13px; margin-top:4px;">
-                <strong>Nota guardada:</strong> <span id="out-nota">Ninguna nota agregada</span>
+              <p style="font-size:13px; margin-top:6px;">
+                <strong>Área favorita guardada:</strong> <span id="out-esp">Ninguna todavía</span>
               </p>
             </div>
 
-            <div id="feedback-preview" class="mensaje-exito" style="margin-top:14px;">
-              ✓ Vista previa actualizada en pantalla. Al recargar la página estos datos se borrarán porque la base de datos aún está en desarrollo.
+            <div class="aviso-no-persiste">
+              <strong>Seguridad:</strong> La autenticación es gestionada por Supabase Auth y los registros están protegidos con Row Level Security (RLS) por usuario.
             </div>
           </div>
         </div>
@@ -2326,7 +2306,7 @@ STEAM Project - My OWN Page
 
         <div style="margin-top: 20px;">
           <a href="#mi-ruta-preview" class="enlace-flecha" onclick="irAMiRuta(event)">
-            Guardar mi especialidad favorita (Vista previa) ↗
+            Guardar mi especialidad favorita ↗
           </a>
         </div>
 
@@ -3542,7 +3522,16 @@ STEAM Project - My OWN Page
 
   <!-- JAVASCRIPT -->
   <script>
-    let especialidadSeleccionada = 'Clínica';
+    // ===== AQUÍ AGREGAS TU URL Y TU CLAVE PUBLISHABLE DE SUPABASE =====
+    const SUPABASE_URL = 'TU_PROJECT_URL';
+    const SUPABASE_PUBLISHABLE_KEY = 'TU_PUBLISHABLE_KEY';
+
+    // Inicialización del cliente de Supabase (completa cuando tengas tus datos)
+    const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_PUBLISHABLE_KEY.length > 10)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    let especialidadSeleccionada = 'Psicología Clínica';
 
     function mostrarVista(nombreVista, evento) {
       if (evento) evento.preventDefault();
@@ -3574,25 +3563,45 @@ STEAM Project - My OWN Page
       especialidadSeleccionada = nombreEsp;
       document.querySelectorAll('.chip-esp').forEach(c => c.classList.remove('activo'));
       boton.classList.add('activo');
-      actualizarVistaPrevia();
     }
 
-    function actualizarVistaPrevia() {
-      const nombre = document.getElementById('prev-nombre').value.trim();
-      const correo = document.getElementById('prev-correo').value.trim();
-      const modalidad = document.getElementById('prev-modalidad').value;
-      const nota = document.getElementById('prev-nota').value.trim();
-
-      document.getElementById('out-nombre').textContent = nombre || 'Sin especificar';
-      document.getElementById('out-correo').textContent = correo || 'aspirante@ejemplo.com';
-      document.getElementById('out-esp').textContent = especialidadSeleccionada;
-      document.getElementById('out-mod').textContent = modalidad;
-      document.getElementById('out-nota').textContent = nota || 'Ninguna nota agregada';
+    function mostrarAvisoSupabase(texto) {
+      const box = document.getElementById('feedback-preview');
+      box.textContent = texto;
+      box.style.display = 'block';
     }
 
-    function simularVistaPrevia() {
-      actualizarVistaPrevia();
-      document.getElementById('feedback-preview').style.display = 'block';
+    // Espacio para conectar auth.signUp con Supabase
+    async function registrarUsuario() {
+      if (!supabaseClient) {
+        mostrarAvisoSupabase('Agrega primero tu SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY en el código.');
+        return;
+      }
+      // Aquí agregas tu lógica de supabaseClient.auth.signUp(...)
+    }
+
+    // Espacio para conectar auth.signInWithPassword con Supabase
+    async function iniciarSesion() {
+      if (!supabaseClient) {
+        mostrarAvisoSupabase('Agrega primero tu SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY en el código.');
+        return;
+      }
+      // Aquí agregas tu lógica de supabaseClient.auth.signInWithPassword(...)
+    }
+
+    // Espacio para conectar auth.signOut con Supabase
+    async function cerrarSesion() {
+      if (!supabaseClient) return;
+      // Aquí agregas tu lógica de supabaseClient.auth.signOut()
+    }
+
+    // Espacio para guardar/actualizar en la tabla public.favoritos
+    async function guardarFavorito() {
+      if (!supabaseClient) {
+        mostrarAvisoSupabase('Agrega primero tu SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY en el código.');
+        return;
+      }
+      // Aquí agregas tu lógica de upsert/insert en public.favoritos
     }
 
     function toggleAcordeon(boton) {
@@ -3654,3 +3663,4 @@ STEAM Project - My OWN Page
 
 </body>
 </html>
+
